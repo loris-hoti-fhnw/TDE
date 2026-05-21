@@ -1,22 +1,29 @@
 package tde.maps;
 
 import javafx.scene.Node;
+import javafx.scene.control.TextArea;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Rectangle;
 import tde.model.Territory;
 
+import java.awt.*;
 import java.util.List;
 
 public class TerritoryMap<T extends Territory> extends AbstractMap<T> {
     private final List<T> territories;
     private final Pane pane;
+    private final javafx.scene.control.TextArea textArea;
 
     public TerritoryMap(String name, List<T> territories, Pane pane) {
         setName(name);
         this.territories = territories;
         this.pane = pane;
-        setVisible(true);
+        textArea = new TextArea(name);
+        textArea.setEditable(false);
+        textArea.setWrapText(true);
+        setVisible(false);
     }
+
 
     @Override
     protected List<T> getObjects() {
@@ -51,6 +58,7 @@ public class TerritoryMap<T extends Territory> extends AbstractMap<T> {
 
     @Override
     public Node getTool() {
-        return null;
+        return textArea;
     }
+
 }

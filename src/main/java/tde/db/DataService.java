@@ -31,6 +31,12 @@ public interface DataService {
      */
     List<Address> getAllAddresses();
 
+    List<Country> getAllCantons();
+
+    List<Country> getAllDistricts();
+
+    List<Country> getAllMunicipalities();
+
     // TODO
     void storeTerritoriesFromLoader(XMLHandler handler);
 

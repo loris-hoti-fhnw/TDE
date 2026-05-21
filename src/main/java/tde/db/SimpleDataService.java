@@ -68,11 +68,39 @@ public class SimpleDataService implements DataService {
         ))
     );
 
-    private final List<Country> countries = List.of(SIMPLE_CH);
+    private static final Country SIMPLE_LI = new Country("Sketch of Liechtenstein Boundaries", 39_000, 160,
+            new LandArea(List.of(
+                    new Area(List.of(
+                            new Area.Boundaries(List.of(
+                                    new Coordinates(2759000, 1235000, 0),
+                                    new Coordinates(2763000, 1232000, 0),
+                                    new Coordinates(2766000, 1227000, 0),
+                                    new Coordinates(2767000, 1221000, 0),
+                                    new Coordinates(2766000, 1215000, 0),
+                                    new Coordinates(2763000, 1210000, 0),
+                                    new Coordinates(2759000, 1208000, 0),
+                                    new Coordinates(2756000, 1212000, 0),
+                                    new Coordinates(2755000, 1218000, 0),
+                                    new Coordinates(2756000, 1225000, 0),
+                                    new Coordinates(2757000, 1231000, 0),
+                                    new Coordinates(2759000, 1235000, 0)
+                            ))
+                    ))
+            ))
+    );
+
+    private List<Country> countries = List.of(SIMPLE_CH, SIMPLE_LI);
+    private List<Country> cantons = List.of();
+    private List<Country> districts = List.of();
+    private List<Country> municipalities = List.of();
     private List<Address> addresses = List.of();
 
     @Override
     public void storeTerritoriesFromLoader(XMLHandler handler) {
+        countries = handler.getCountries();
+        cantons = handler.getCantons();
+        districts = handler.getDistricts();
+        municipalities = handler.getMunicipalities();
     }
 
     @Override
@@ -95,5 +123,20 @@ public class SimpleDataService implements DataService {
         return countries.stream()
                 .filter(c -> c.getName().equals(name))
                 .findFirst();
+    }
+
+    @Override
+    public List<Country> getAllCantons() {
+        return cantons;
+    }
+
+    @Override
+    public List<Country> getAllDistricts() {
+        return districts;
+    }
+
+    @Override
+    public List<Country> getAllMunicipalities() {
+        return municipalities;
     }
 }

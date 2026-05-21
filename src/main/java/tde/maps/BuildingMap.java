@@ -31,7 +31,7 @@ public class BuildingMap extends AbstractMap<Address> {
     @Override
     public Rectangle getBoundingBox() {
         if (addresses == null || addresses.isEmpty()) {
-            return new Rectangle(0, 0, 1, 1);
+            return new Rectangle();
         }
 
         double minX = Double.MAX_VALUE;

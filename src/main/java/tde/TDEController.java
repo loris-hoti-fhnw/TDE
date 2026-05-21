@@ -44,44 +44,94 @@ public class TDEController {
 
     private final DataService database = new SimpleDataService();
 
+    private MapsController mapsController;
+
     protected void initialize() {
+        mapsController = new MapsController(center, this);
+        refreshMaps();
+    }
+
+    private void refreshMaps() {
         var countries = database.getAllCountries();
+        var cantons = database.getAllCantons();
+        var districts = database.getAllDistricts();
+        var municipalities = database.getAllMunicipalities();
         var buildings = database.getAllAddresses();
 
-        Map<Country> map = new TerritoryMap<>("Countries", countries, new Pane());
-        //var map = new BuildingMap("Buildings",buildings, new Pane());
+        Map<Country> countryMap =
+                new TerritoryMap<>("Countries", countries, new Pane());
 
-        MapsController maps = new MapsController(center, this);
-        maps.setMaps(List.of(map));
+        Map<Country> cantonMap =
+                new TerritoryMap<>("Cantons", cantons, new Pane());
+
+        Map<Country> districtMap =
+                new TerritoryMap<>("Districts", districts, new Pane());
+
+        Map<Country> municipalityMap =
+                new TerritoryMap<>("Municipalities", municipalities, new Pane());
+
+        Map<Address> buildingMap =
+                new BuildingMap("Buildings", buildings, new Pane());
+
+        mapsController.setMaps(List.of(
+                countryMap,
+                cantonMap,
+                districtMap,
+                municipalityMap,
+                buildingMap
+        ));
     }
 
     @FXML
     protected void onLoadBuildings() {
         status.setText("Load buildings addresses...");
+
         try {
             File file = chooseFile("Load CSV File containing building data");
+
+            if (file == null) {
+                status.setText("Loading cancelled");
+                return;
+            }
+
             List<Address> addresses = csvLoader.readAddressData(file);
             database.storeAddressesFromLoader(addresses);
+
+            refreshMaps();
+
+            status.setText("Building addresses loaded: " + addresses.size());
+
         } catch (IOException ioe) {
             showErrorMessage("buildings", ioe.getMessage());
         }
-        status.setText("Building addresses loaded");
     }
 
     @FXML
     protected void onLoadBoundaries() {
         status.setText("Load boundaries...");
+
         SAXParserFactory factory = SAXParserFactory.newInstance();
+
         try {
             SAXParser saxParser = factory.newSAXParser();
-            File file = chooseFile("Load XML File containing boundary data");
+            File file = chooseFile("Load XML/XTF File containing boundary data");
+
+            if (file == null) {
+                status.setText("Loading cancelled");
+                return;
+            }
+
             saxParser.parse(file, saxHandler);
+            saxHandler.printSummary();
+            database.storeTerritoriesFromLoader(saxHandler);
+
+            refreshMaps();
+
+            status.setText("Boundaries loaded");
+
         } catch (IOException | ParserConfigurationException | SAXException e) {
             showErrorMessage("boundaries", e.getMessage());
         }
-        // TODO: store loaded data in SimpleDataService
-        status.setText("Boundaries loaded");
-        initialize();
     }
 
     private File chooseFile(String title) throws IOException {

@@ -6,8 +6,8 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 public class TDEApplication extends Application {
-    private static final int SCENE_WIDTH  = 1536;
-    private static final int SCENE_HEIGHT = 1024;
+    private static final int SCENE_WIDTH  = 1000;
+    private static final int SCENE_HEIGHT = 700;
 
     @Override
     public void start(Stage stage) throws Exception {
